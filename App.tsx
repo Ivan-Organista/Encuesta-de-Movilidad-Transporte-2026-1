@@ -39,6 +39,20 @@ const App: React.FC = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         console.log('Survey Data:', formData);
+
+        // Create a downloadable JSON file of the form data
+        const dataStr = JSON.stringify(formData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        // Create a unique filename for each submission
+        link.download = `survey-response-${new Date().toISOString()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
         setSubmitted(true);
         window.scrollTo(0, 0);
     };
@@ -49,7 +63,7 @@ const App: React.FC = () => {
                 <div className="bg-white p-8 md:p-12 rounded-2xl shadow-2xl text-center max-w-2xl mx-auto">
                     <svg className="w-24 h-24 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h1 className="text-4xl font-bold text-gray-800 mt-6">¡Gracias!</h1>
-                    <p className="text-gray-600 mt-4 text-lg">Tu encuesta ha sido enviada con éxito.</p>
+                    <p className="text-gray-600 mt-4 text-lg">Tu encuesta ha sido enviada y descargada con éxito.</p>
                     <p className="text-gray-500 mt-2">Tus respuestas son totalmente confidenciales y solo se utilizarán con fines estadísticos.</p>
                     <button onClick={() => { setSubmitted(false); setFormData(initialFormData); }} className="mt-8 bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors duration-300">
                         Enviar otra respuesta
